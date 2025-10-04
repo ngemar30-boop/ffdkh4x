@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-hue: 220;
+            --primary-light: hsl(var(--primary-hue), 90%, 60%);
+            --primary-dark: hsl(var(--primary-hue), 90%, 40%);
+            --bg-light: #f5f8ff; --bg-dark: #0f172a;
+            --card-light: #ffffff; --card-dark: #1e293b;
+            --text-light-primary: #1e293b; --text-dark-primary: #e2e8f0;
+            --text-light-secondary: #64748b; --text-dark-secondary: #94a3b8;
+            --border-light: #e2e8f0; --border-dark: #334155;
+            --shadow-color: rgba(100, 100, 111, 0.1);
+            --radius: 16px; --transition: 0.3s ease;
+            --header-bg-light: rgba(255, 255, 255, 0.8);
+            --header-bg-dark: rgba(30, 41, 59, 0.8);
+        }
+        [data-theme="dark"] {
+            --bg-color: var(--bg-dark); --card-bg-color: var(--card-dark);
+            --text-primary: var(--text-dark-primary); --text-secondary: var(--text-dark-secondary);
+            --border-color: var(--border-dark); --header-bg: var(--header-bg-dark);
+        }
+        [data-theme="light"] {
+            --bg-color: var(--bg-light); --card-bg-color: var(--card-light);
+            --text-primary: var(--text-light-primary); --text-secondary: var(--text-light-secondary);
+            --border-color: var(--border-light); --header-bg: var(--header-bg-light);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-primary); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+        .header { background: var(--header-bg); backdrop-filter: blur(10px); padding: 16px 0; position: sticky; top: 0; z-index: 999; border-bottom: 1px solid var(--border-color); }
+        .header .container { display: flex; justify-content: space-between; align-items: center; }
+        .header-title { font-size: 1.25rem; font-weight: 600; background: linear-gradient(90deg, var(--primary-light), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .btn-icon { background: transparent; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer; }
+        .sidebar { position: fixed; top: 0; left: -100%; width: 280px; height: 100%; background-color: var(--card-bg-color); z-index: 1002; transition: left 0.3s ease; box-shadow: 4px 0 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        .sidebar.open { left: 0; }
+        .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid var(--border-color); }
+        .sidebar-header .user-avatar { width: 70px; height: 70px; border-radius: 50%; border: 2px solid var(--primary-light); }
+        .sidebar-header h3 { margin-top: 12px; font-size: 1.1rem; }
+        .sidebar-nav { flex-grow: 1; padding: 16px 0; }
+        .sidebar-link { display: flex; align-items: center; gap: 16px; padding: 14px 20px; text-decoration: none; color: var(--text-secondary); font-weight: 500; }
+        .sidebar-link.active, .sidebar-link:hover { color: var(--primary-light); background-color: var(--bg-color); border-left: 3px solid var(--primary-light); padding-left: 17px; }
+        .sidebar-link i { width: 22px; font-size: 1.1rem; }
+        .sidebar-footer { padding: 20px; }
+        #theme-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; background: var(--bg-color); border: 1px solid var(--border-color); padding: 12px; border-radius: var(--radius); color: var(--text-primary); font-size: 1rem; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1001; opacity: 0; visibility: hidden; transition: opacity 0.3s; }
+        .overlay.open { opacity: 1; visibility: visible; }
+        main { padding-top: 24px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .stat-card { background: var(--card-bg-color); padding: 20px; border-radius: var(--radius); box-shadow: 0 4px 12px var(--shadow-color); border: 1px solid var(--border-color); }
+        .stat-card h3 { font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; }
+        .stat-card p { font-size: 1.75rem; font-weight: 700; margin-top: 8px; }
+        .card { background: var(--card-bg-color); padding: 20px; border-radius: var(--radius); box-shadow: 0 4px 12px var(--shadow-color); border: 1px solid var(--border-color); margin-top: 24px; }
+        .card-header { font-size: 1.1rem; font-weight: 600; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+        .user-list .user-card { background: var(--bg-color); padding: 16px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 12px; }
+        .user-card-header { display: flex; justify-content: space-between; align-items: center; }
+        .user-card-header h3 { font-size: 1rem; font-weight: 600; }
+        .user-status { font-size: 0.8rem; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+        .user-status.active { background-color: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .user-status.inactive { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .user-card-details { margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary); }
+        @media (min-width: 768px) {
+            main { padding-top: 40px; }
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+            .container { padding: 0 24px; }
+        }
+        @media (min-width: 1024px) {
+            .sidebar { left: 0; width: 260px; }
+            .header, main { margin-left: 260px; }
+            #sidebarToggle { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://i.ibb.co/b6pQz5A/D-J-GAMING.png" alt="Admin" class="user-avatar">
+            <h3>Admin Panel</h3>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link active"><i class="fas fa-tachometer-alt fa-fw"></i><span>Dashboard</span></a>
+            <a href="admin.html" class="sidebar-link"><i class="fas fa-user-plus fa-fw"></i><span>Add User</span></a>
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-users-cog fa-fw"></i><span>Manage Users</span></a>
+            <a href="staff_management.html" class="sidebar-link"><i class="fas fa-user-shield fa-fw"></i><span>Manage Staff</span></a>
+            <a href="settings.html" class="sidebar-link"><i class="fas fa-cog fa-fw"></i><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <button id="theme-toggle"><span>Toggle Theme</span><i class="fas fa-sun"></i></button>
+        </div>
+    </aside>
+
+    <header class="header">
+        <div class="container">
+            <h1 class="header-title">Dashboard</h1>
+            <button class="btn-icon" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Total Users</h3><p id="totalUsers">0</p></div>
+                <div class="stat-card"><h3>Active Users</h3><p id="activeUsers">0</p></div>
+                <div class="stat-card"><h3>Inactive Users</h3><p id="inactiveUsers">0</p></div>
+                <div class="stat-card"><h3>Total Staff</h3><p id="totalStaff">0</p></div>
+            </div>
+            <div class="card">
+                <div class="card-header">Recent Users</div>
+                <div id="userList" class="user-list"><div>Loading...</div></div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { ref, onValue } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const overlay = document.getElementById('overlay');
+        const themeIcon = themeToggle.querySelector('i');
+
+        const applyTheme = (theme) => {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('admin_theme', theme);
+            themeIcon.className = theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        };
+        themeToggle.addEventListener('click', () => {
+            const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(newTheme);
+        });
+        const toggleSidebar = () => {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('open');
+        };
+        sidebarToggle.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+        
+        applyTheme(localStorage.getItem('admin_theme') || 'light');
+
+        onValue(ref(db, 'userinfo/'), (snapshot) => {
+            const data = snapshot.val() || {};
+            const users = Object.values(data);
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('activeUsers').textContent = users.filter(u => u.status === 'active').length;
+            document.getElementById('inactiveUsers').textContent = users.filter(u => u.status !== 'active').length;
+            renderUserList(data);
+        });
+        onValue(ref(db, 'staffdata/'), (snapshot) => {
+            document.getElementById('totalStaff').textContent = Object.keys(snapshot.val() || {}).length;
+        });
+
+        function renderUserList(users) {
+            const container = document.getElementById('userList');
+            container.innerHTML = '';
+            if (Object.keys(users).length === 0) { container.innerHTML = '<div>No users found.</div>'; return; }
+            Object.entries(users).slice(0, 5).forEach(([username, user]) => {
+                const card = document.createElement('div');
+                card.className = 'user-card';
+                card.innerHTML = `
+                    <div class="user-card-header">
+                        <h3>${username}</h3>
+                        <span class="user-status ${user.status}">${user.status}</span>
+                    </div>
+                    <div class="user-card-details">
+                        <span>Valid Until: ${user.validity || 'N/A'}</span>
+                    </div>`;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
